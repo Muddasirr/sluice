@@ -1,0 +1,29 @@
+# Copy to sluice.toml. The JWT secret is read from the variable named in
+# auth.secret_env, never from this file.
+listen = "0.0.0.0:8080"
+admin_listen = "127.0.0.1:9091"   # /metrics and /healthz; keep it private
+
+[auth]
+secret_env = "SLUICE_JWT_SECRET"
+issuer = "sluice-demo"            # optional: reject tokens from other issuers
+# audience = "api"                # optional
+leeway_secs = 30                  # clock skew allowed on exp
+
+# Each token names its tenant's plan. Limits apply per tenant.
+[plans.free]
+rate_per_sec = 5
+burst = 10
+
+[plans.pro]
+rate_per_sec = 200
+burst = 400
+
+[[routes]]
+prefix = "/orders"
+upstream = "http://127.0.0.1:9000"
+timeout_ms = 5000
+
+[[routes]]
+prefix = "/billing"
+upstream = "http://127.0.0.1:9000"
+strip_prefix = true               # /billing/invoices reaches the service as /invoices
